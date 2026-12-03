@@ -1,6 +1,6 @@
 //! SigmaOS-apt-utils — apt preferences/pinning rule parser.
 //!
-//! Inspired by Debian's `apt-utils` family and `/etc/apt/preferences`:
+//! SigmaOS-native component's `apt-utils` family and `/etc/apt/preferences`:
 //! parses pinning stanzas (`Package`, `Pin`, `Pin-Priority`) that control
 //! which candidate version apt selects — the mechanism half of version
 //! selection policy. Stanzas are deb822-like, blank-line separated.
