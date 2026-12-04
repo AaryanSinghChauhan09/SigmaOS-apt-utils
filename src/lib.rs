@@ -43,6 +43,9 @@ impl Preferences {
     }
 
     /// Parse `/etc/apt/preferences` text.
+    // `flush!` resets stanza state; clippy flags the resets as unread at
+    // expansion sites that immediately reassign — they are required.
+    #[allow(unused_assignments)]
     pub fn parse(input: &str) -> ComponentResult<Self> {
         let mut prefs = Preferences::new();
         let mut pkg = String::new();
@@ -53,23 +56,46 @@ impl Preferences {
         macro_rules! flush {
             () => {
                 if have {
-                    if pkg.is_empty() { return Err(ComponentError::MissingField("Package")); }
-                    if pin.is_empty() { return Err(ComponentError::MissingField("Pin")); }
+                    if pkg.is_empty() {
+                        return Err(ComponentError::MissingField("Package"));
+                    }
+                    if pin.is_empty() {
+                        return Err(ComponentError::MissingField("Pin"));
+                    }
                     let p = prio.unwrap_or(500);
-                    prefs.rules.push(Pin { package: pkg.clone(), pin: pin.clone(), priority: p });
+                    prefs.rules.push(Pin {
+                        package: pkg.clone(),
+                        pin: pin.clone(),
+                        priority: p,
+                    });
                 }
-                pkg.clear(); pin.clear(); prio = None; have = false;
+                pkg.clear();
+                pin.clear();
+                prio = None;
+                have = false;
             };
         }
 
         for raw in input.lines() {
             let line = raw.trim();
-            if line.is_empty() || line.starts_with('#') { flush!(); continue; }
-            let Some((k, v)) = line.split_once(':') else { continue };
+            if line.is_empty() || line.starts_with('#') {
+                flush!();
+                continue;
+            }
+            let Some((k, v)) = line.split_once(':') else {
+                continue;
+            };
             match k.trim() {
-                "Package" => { pkg = v.trim().to_string(); have = true; }
-                "Pin" => { pin = v.trim().to_string(); }
-                "Pin-Priority" => { prio = v.trim().parse().ok(); }
+                "Package" => {
+                    pkg = v.trim().to_string();
+                    have = true;
+                }
+                "Pin" => {
+                    pin = v.trim().to_string();
+                }
+                "Pin-Priority" => {
+                    prio = v.trim().parse().ok();
+                }
                 _ => {}
             }
         }
@@ -85,15 +111,23 @@ impl Preferences {
     /// Whether `package` name matches a rule's `Package` glob.
     /// Supports `*` wildcard and exact names.
     pub fn matches(rule_pkg: &str, name: &str) -> bool {
-        if rule_pkg == "*" { return true; }
-        if !rule_pkg.contains('*') { return rule_pkg == name; }
+        if rule_pkg == "*" {
+            return true;
+        }
+        if !rule_pkg.contains('*') {
+            return rule_pkg == name;
+        }
         // Simple glob: split on '*', ensure ordered substring match.
         let parts: Vec<&str> = rule_pkg.split('*').collect();
         let mut rest = name;
         for (i, part) in parts.iter().enumerate() {
-            if part.is_empty() { continue; }
+            if part.is_empty() {
+                continue;
+            }
             if i == 0 && !rule_pkg.starts_with('*') {
-                if !rest.starts_with(part) { return false; }
+                if !rest.starts_with(part) {
+                    return false;
+                }
                 rest = &rest[part.len()..];
             } else if i == parts.len() - 1 && !rule_pkg.ends_with('*') {
                 return rest.ends_with(part);
@@ -109,12 +143,17 @@ impl Preferences {
 
     /// Rules applicable to `package`, in file order.
     pub fn for_package(&self, package: &str) -> Vec<&Pin> {
-        self.rules.iter().filter(|r| Self::matches(&r.package, package)).collect()
+        self.rules
+            .iter()
+            .filter(|r| Self::matches(&r.package, package))
+            .collect()
     }
 
     /// The highest-priority rule for `package`, if any.
     pub fn best_for(&self, package: &str) -> Option<&Pin> {
-        self.for_package(package).into_iter().max_by_key(|r| r.priority)
+        self.for_package(package)
+            .into_iter()
+            .max_by_key(|r| r.priority)
     }
 
     /// Number of rules.
