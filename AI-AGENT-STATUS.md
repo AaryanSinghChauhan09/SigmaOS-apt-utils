@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-apt-utils
 - **Description:** apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection.
-- **Implementation:** Rust crate — 2 source file(s), ~354 LOC
+- **Implementation:** Rust crate — 2 source file(s), ~506 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: per-family Debian convention rules in agent status (2026-12-09)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** Model real apt pin semantics: Pin targets, candidate priority (2026-12-09)
+- **Working tree:** clean
 
 ## Connection status
 
