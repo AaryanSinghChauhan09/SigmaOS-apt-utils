@@ -20,16 +20,21 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: apt-utils [--file PATH]... [--no-defaults] <command>\n\
+const USAGE: &str = "usage: apt-utils [--file PATH]... [--no-defaults] <command>\n\
          \n\
          commands:\n\
          \x20 list            list all pinning rules\n\
          \x20 for <package>   rules matching a package\n\
-         \x20 pin <package>   effective priority for a package"
-    );
+         \x20 pin <package>   effective priority for a package";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn read_sources(files: &[PathBuf], prefs_d: Option<&Path>) -> Vec<(PathBuf, String)> {
@@ -63,7 +68,7 @@ fn read_sources(files: &[PathBuf], prefs_d: Option<&Path>) -> Vec<(PathBuf, Stri
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+        help();
     }
     let mut files: Vec<PathBuf> = Vec::new();
     let mut no_defaults = false;
