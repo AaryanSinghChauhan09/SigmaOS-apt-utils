@@ -1,50 +1,32 @@
-# SigmaOS-SigmaOS-apt-utils Component Wiki
+# SigmaOS-apt-utils Component Wiki
 
-## Overview
-SigmaOS-SigmaOS-apt-utils provides apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection. for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection
 
-## Principles
-- Single Responsibility
-- SigmaOS-apt-utils Abstraction
-- Fail-Fast on SigmaOS-apt-utils Initialization Errors
-- Deterministic SigmaOS-apt-utils Setup
-- Clear Abstraction Over SigmaOS-apt-utils APIs
-- Composition over Inheritance for SigmaOS-apt-utils extensions
+## Component contract
 
-## Architecture
-SigmaOS-SigmaOS-apt-utils follows a SigmaOS-apt-utils pattern:
-- **SigmaOS-apt-utils Core**: Provides SigmaOS-apt-utils support, SigmaOS-apt-utils management, and SigmaOS-apt-utils tracking
-- **Management**: Supports SigmaOS-apt-utils management, SigmaOS-apt-utils configuration, and SigmaOS-apt-utils lifecycle
-- **Tracking**: Supports SigmaOS-apt-utils status, SigmaOS-apt-utils tracking, and SigmaOS-apt-utils lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-apt-utils configurations or unsupported SigmaOS-apt-utils types
+- **Provides:** component
+- **Maturity:** Implemented
+- **Language:** rust
 
-## API
-The component provides the following public APIs:
--  - Manage a SigmaOS-apt-utils by given configuration
--  - Register a SigmaOS-apt-utils by given name
--  - Get SigmaOS-apt-utils status and SigmaOS-apt-utils availability
--  - Track SigmaOS-apt-utils management and SigmaOS-apt-utils tracking
-- Error types for SigmaOS-apt-utils failure scenarios or unsupported SigmaOS-apt-utils types
+## Engineering principles
 
-## Test Structure (Arrange-Act-ASSERT)
-All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-apt-utils configuration
-2. **Act**: Execute the code under test (SigmaOS-apt-utils init, SigmaOS-apt-utils management)
-3. **Assert**: Verify the expected SigmaOS-apt-utils results
+SigmaOS components follow fleet-wide rules: single responsibility,
+fail-fast errors, secure defaults, SOLID/GRASP, DRY/KISS/YAGNI,
+AAA + FIRST testing, SigmaOS identity only, GPL-3.0-or-later, and
+`#![forbid(unsafe_code)]` outside kernel/driver modules.
 
-Example:
+## Development & verification
 
+- Run the build/test/lint gates documented in `AGENTS.md` and `README.md`
+  before committing (e.g. `cargo build`, `cargo test`,
+  `cargo clippy -- -D warnings`, `cargo fmt --check` for Rust crates).
+- Agents must read `.agents/skills/sigmaos-apt-utils-maintenance/SKILL.md` before changing code, tests, manifests, or docs.
 
-## Development
-- Follows Rust best practices with 
-- SigmaOS-apt-utils initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-apt-utils failure scenarios
-- Unit tests provided for SigmaOS-apt-utils management and configuration
-- Integration tests for full SigmaOS-apt-utils system with actual SigmaOS-apt-utils integration
+## See Also
 
-## TODO
-- Add support for additional SigmaOS-apt-utils types
-- Expand SigmaOS-apt-utils capabilities (SigmaOS-apt-utils features, SigmaOS-apt-utils configurations, SigmaOS-apt-utils tracking)
-- Add lifecycle features (SigmaOS-apt-utils tracking, SigmaOS-apt-utils lifecycle, SigmaOS-apt-utils propagation)
-- Create integration tests with actual SigmaOS-apt-utils systems and SigmaOS-apt-utils integration
-- Implement SigmaOS-apt-utils persistence and SigmaOS-apt-utils state management
+- [Home](Home.md)
+- [SigmaOS connector](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet registry and hub
+
+---
+
+*This page summarizes registry metadata; implementation status is established from the component repository's source, CI, and release evidence.*
