@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#![forbid(unsafe_code)]
 //! SigmaOS-apt-utils — query APT pinning preferences.
 //!
 //! Reads `/etc/apt/preferences` plus every file in
