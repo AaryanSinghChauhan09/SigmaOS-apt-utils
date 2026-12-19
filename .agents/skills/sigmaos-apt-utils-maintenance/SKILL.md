@@ -1,6 +1,6 @@
 ---
 name: sigmaos-apt-utils-maintenance
-description: Maintain SigmaOS-apt-utils (system): apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection.
+description: "Maintain SigmaOS-apt-utils (system): apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection."
 ---
 
 # SigmaOS-apt-utils Maintenance & Parity Skill
