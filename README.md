@@ -1,28 +1,53 @@
 # SigmaOS-apt-utils
 
-No GitHub description is set; component scope remains unclassified.
+`apt-utils` pinning/priorities helper for SigmaOS — list apt pinning rules, show rules matching a package, and compute effective priority.
 
 - **Category:** Package Management
 - **Engine:** package_manager
 - **Language:** Rust
+
+## Usage
+
+```sh
+apt-utils list            # list all pinning rules
+apt-utils for <package>   # rules matching a package
+apt-utils pin <package>   # effective priority for a package
+```
+
+`--file PATH` (repeatable) loads alternate pin files; `--no-defaults` skips built-in rules.
 
 ## Build & Test
 
 ```sh
 cargo build
 cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
 ```
 
-Part of the SigmaOS multi-repository component ecosystem.
+Tests follow AAA pattern; where the component mirrors a standard Debian
+tool, output is verified byte-identical against the reference
+implementation.
 
 ## Packaging
 
 `scripts/build-deb.sh` builds the binary with cargo and packs it as
-`sigmaos-apt-utils_<ver>_<arch>.deb` via `dpkg-deb` for the SigmaOS Debian overlay
-(`SigmaOS-pkgs-deb`, suite `trixie-sigmaos`). The binary
-installs as `/usr/bin/sigmaos-apt-utils` — never the upstream archive name — so
-it cannot collide with the corresponding Debian package.
-`tests/build-deb.sh` verifies the package. Flags: `--debug`,
-`--output=DIR`, `--version=VER` (default `0.1.0-1` from `Cargo.toml`).
+`sigmaos-apt-utils_<ver>_<arch>.deb` via `dpkg-deb` for the SigmaOS Debian
+overlay (`SigmaOS-pkgs-deb`, suite `trixie-sigmaos`). The binary
+installs as `/usr/bin/sigmaos-apt-utils` — deliberately **not** the
+upstream archive name — so it cannot collide with the corresponding
+Debian package. `tests/build-deb.sh` verifies the package. Flags:
+`--debug`, `--output=DIR`, `--version=VER` (default `0.1.0-1` from
+`Cargo.toml`).
+
+## Debian-track readiness
+
+Ships as `sigmaos-apt-utils` in the `trixie-sigmaos` apt overlay — open
+release gates (signed publish, HTTPS hosting, installed-system
+verification) are tracked in `STATUS.md` "Debian-track readiness".
 
 ## See Also
+
+- [SigmaOS-pkgs-deb](https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs-deb) — overlay publish pipeline
+- [SigmaOS-apt](https://github.com/AaryanSinghChauhan09/SigmaOS-apt) — apt front-end
+- [SigmaOS-dpkg](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg) — dpkg core
