@@ -4,7 +4,7 @@ apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching,
 
 ## Overview
 
-`SigmaOS-apt-utils` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-apt-utils` — apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
