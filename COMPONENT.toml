@@ -7,7 +7,7 @@ description = "apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas,
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["apt-utils", "sigmaos-apt-utils"]
 depends_on = []
 
 [maturity]
