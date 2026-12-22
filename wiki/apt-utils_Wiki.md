@@ -4,7 +4,7 @@ apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching,
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `apt-utils`, `sigmaos-apt-utils`
 - **Maturity:** Implemented
 - **Language:** rust
 
