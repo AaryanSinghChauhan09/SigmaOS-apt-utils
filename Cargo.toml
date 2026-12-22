@@ -2,7 +2,7 @@
 name = "apt-utils"
 version = "0.1.0"
 edition = "2021"
-description = "SigmaOS SigmaOS-apt-utils component - SigmaOS-native component"
+description = "apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection."
 license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-apt-utils"
 
