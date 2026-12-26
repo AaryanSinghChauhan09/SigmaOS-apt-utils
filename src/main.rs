@@ -1,13 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #![forbid(unsafe_code)]
-//! SigmaOS-apt-utils — query APT pinning preferences.
-//!
-//! Reads `/etc/apt/preferences` plus every file in
-//! `/etc/apt/preferences.d/` (overridable with `--file PATH` and
-//! `--no-defaults`). Commands:
-//!   list            all pinning rules
-//!   for <package>   rules matching a package
-//!   pin <package>   the best-matching rule's priority
+//! SigmaOS-apt-utils — query APT pinning preferences & sort deb822 package indexes.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -22,12 +15,14 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-const USAGE: &str = "usage: apt-utils [--file PATH]... [--no-defaults] <command>\n\
+const USAGE: &str =
+    "usage: apt-utils [--file PATH]... [--no-defaults] [--json] [--version] <command>\n\
          \n\
          commands:\n\
          \x20 list            list all pinning rules\n\
          \x20 for <package>   rules matching a package\n\
-         \x20 pin <package>   effective priority for a package";
+         \x20 pin <package>   effective priority for a package\n\
+         \x20 sortpkgs <FILE> sort deb822 Packages/Sources stanzas by Package/Version";
 
 fn usage() -> ! {
     eprintln!("{USAGE}");
@@ -37,6 +32,10 @@ fn usage() -> ! {
 fn help() -> ! {
     println!("{USAGE}");
     std::process::exit(0);
+}
+
+fn json_esc(s: &str) -> String {
+    s.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
 fn read_sources(files: &[PathBuf], prefs_d: Option<&Path>) -> Vec<(PathBuf, String)> {
@@ -67,13 +66,49 @@ fn read_sources(files: &[PathBuf], prefs_d: Option<&Path>) -> Vec<(PathBuf, Stri
     out
 }
 
+fn stanza_field(stanza: &str, key: &str) -> String {
+    for line in stanza.lines() {
+        if let Some((k, v)) = line.split_once(':') {
+            if k.trim().eq_ignore_ascii_case(key) {
+                return v.trim().to_string();
+            }
+        }
+    }
+    String::new()
+}
+
+fn sort_deb822_stanzas(raw: &str) -> String {
+    let mut stanzas: Vec<&str> = raw
+        .split("\n\n")
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .collect();
+    stanzas.sort_by(|a, b| {
+        let pa = stanza_field(a, "Package");
+        let pb = stanza_field(b, "Package");
+        pa.cmp(&pb)
+            .then_with(|| stanza_field(a, "Version").cmp(&stanza_field(b, "Version")))
+    });
+    if stanzas.is_empty() {
+        String::new()
+    } else {
+        format!("{}\n", stanzas.join("\n\n"))
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         help();
     }
+    if args.iter().any(|a| a == "--version" || a == "-V") {
+        println!("sigmaos-apt-utils {}", env!("CARGO_PKG_VERSION"));
+        return ExitCode::SUCCESS;
+    }
+
     let mut files: Vec<PathBuf> = Vec::new();
     let mut no_defaults = false;
+    let mut json = false;
     let mut rest = Vec::new();
     let mut i = 0;
     while i < args.len() {
@@ -86,9 +121,27 @@ fn main() -> ExitCode {
                 }
             }
             "--no-defaults" => no_defaults = true,
+            "--json" => json = true,
             a => rest.push(a.to_string()),
         }
         i += 1;
+    }
+
+    let (cmd, rest) = match rest.split_first() {
+        Some((c, r)) => (c.as_str(), r),
+        None => usage(),
+    };
+
+    if cmd == "sortpkgs" {
+        let Some(path) = rest.first() else {
+            usage();
+        };
+        let raw = match std::fs::read_to_string(path) {
+            Ok(t) => t,
+            Err(e) => return fail(format!("cannot read {path}: {e}")),
+        };
+        print!("{}", sort_deb822_stanzas(&raw));
+        return ExitCode::SUCCESS;
     }
 
     let (sources, prefs_d) = if no_defaults || !files.is_empty() {
@@ -100,8 +153,6 @@ fn main() -> ExitCode {
         )
     };
 
-    // Preferences stanzas are self-contained, so concatenating sources
-    // with a blank line between them merges cleanly.
     let mut merged_text = String::new();
     for (_, text) in read_sources(&sources, prefs_d) {
         merged_text.push_str(&text);
@@ -112,17 +163,29 @@ fn main() -> ExitCode {
         Err(e) => return fail(format!("cannot parse preferences: {e}")),
     };
 
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, r)) => (c.as_str(), r),
-        None => usage(),
-    };
     match cmd {
         "list" => {
-            for r in prefs.rules() {
-                println!(
-                    "Package: {}\nPin: {}\nPin-Priority: {}\n",
-                    r.package, r.pin, r.priority
-                );
+            if json {
+                let items: Vec<String> = prefs
+                    .rules()
+                    .iter()
+                    .map(|r| {
+                        format!(
+                            "{{\"package\":\"{}\",\"pin\":\"{}\",\"priority\":{}}}",
+                            json_esc(&r.package),
+                            json_esc(&r.pin),
+                            r.priority
+                        )
+                    })
+                    .collect();
+                println!("{{\"rules\":[{}]}}", items.join(","));
+            } else {
+                for r in prefs.rules() {
+                    println!(
+                        "Package: {}\nPin: {}\nPin-Priority: {}\n",
+                        r.package, r.pin, r.priority
+                    );
+                }
             }
         }
         "for" | "pin" => {
@@ -131,13 +194,35 @@ fn main() -> ExitCode {
                 None => usage(),
             };
             if cmd == "for" {
-                for r in prefs.for_package(pkg) {
-                    println!("{} -> {} (priority {})", r.package, r.pin, r.priority);
+                let rules = prefs.for_package(pkg);
+                if json {
+                    let items: Vec<String> = rules
+                        .iter()
+                        .map(|r| {
+                            format!(
+                                "{{\"package\":\"{}\",\"pin\":\"{}\",\"priority\":{}}}",
+                                json_esc(&r.package),
+                                json_esc(&r.pin),
+                                r.priority
+                            )
+                        })
+                        .collect();
+                    println!(
+                        "{{\"package\":\"{}\",\"rules\":[{}]}}",
+                        json_esc(pkg),
+                        items.join(",")
+                    );
+                } else {
+                    for r in rules {
+                        println!("{} -> {} (priority {})", r.package, r.pin, r.priority);
+                    }
                 }
             } else {
-                match prefs.best_for(pkg) {
-                    Some(r) => println!("{}", r.priority),
-                    None => println!("500"), // apt default priority
+                let prio = prefs.best_for(pkg).map(|r| r.priority).unwrap_or(500);
+                if json {
+                    println!("{{\"package\":\"{}\",\"priority\":{prio}}}", json_esc(pkg));
+                } else {
+                    println!("{prio}");
                 }
             }
         }
