@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection.
- apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection.
+ SigmaOS component: apt preferences/pinning parser: Package/Pin/Pin-Priority stanzas, glob matching, best-rule selection.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
