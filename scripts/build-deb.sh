@@ -61,7 +61,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "${STAGE}/DEBIAN" \
          "${STAGE}/usr/bin" \
          "${STAGE}/usr/share/doc/sigmaos-apt-utils"
-install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/apt-utils" \
+install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/apt_utils" \
         "${STAGE}/usr/bin/sigmaos-apt-utils"
 install -m 644 debian/copyright \
         "${STAGE}/usr/share/doc/sigmaos-apt-utils/copyright"
